@@ -1,0 +1,4 @@
+public/wasm/capture.worker.js linguist-language=Vue
+public/wasm/index.js linguist-language=Vue
+# 统一使用 LF，避免 Windows 下 CRLF/LF 混用造成的大量无意义 diff
+* text=auto eol=lf
