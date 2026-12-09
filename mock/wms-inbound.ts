@@ -1,4 +1,5 @@
 import { defineFakeRoute } from "vite-plugin-fake-server/client";
+import { applyInbound, nowText } from "../mock-shared/erp-store";
 
 /**
  * 入库单演示数据。核心约束（与 schema 设计一致）：
@@ -300,11 +301,28 @@ export default defineFakeRoute([
       }
       row.status = "stocked";
       row.auditor = "李质检";
-      row.auditTime = new Date().toISOString().slice(0, 16).replace("T", " ");
+      row.auditTime = nowText();
       row.items.forEach(it => {
         it.ngQty = 0;
         it.okQty = it.qty;
         it.pendingQty = 0;
+      });
+      // 入库审核是库存台账的唯一增项来源：审核通过立刻加账，并写一条流水
+      applyInbound({
+        docNo: row.docNo,
+        docType: row.type,
+        warehouse: row.warehouse,
+        operator: row.auditor,
+        time: row.auditTime,
+        items: row.items.map(it => ({
+          materialCode: it.materialCode,
+          materialName: it.materialName,
+          spec: it.spec,
+          unit: it.unit,
+          batchNo: it.batchNo,
+          qty: it.qty,
+          location: it.location
+        }))
       });
       return { code: 0, message: "审核通过，已入库", data: null };
     }

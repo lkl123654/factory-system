@@ -19,6 +19,10 @@ const emit = defineEmits<{
   submitted: [];
 }>();
 
+/** 已有报工的工单不允许改计划数量，否则会出现「已完工数 > 计划数」的脏数据 */
+const finishedQty = computed(() => Number(props.row?.finishedQty || 0));
+const qtyLocked = computed(() => finishedQty.value > 0);
+
 /** 常用 CNC 工序与设备类型，输入框也允许自由填写 */
 const processOptions = [
   "下料",
@@ -168,7 +172,7 @@ async function handleSubmit() {
   <el-dialog
     v-model="dialogVisible"
     :title="form.id ? '编辑工单' : '新建工单'"
-    width="1020px"
+    width="1060px"
     append-to-body
     destroy-on-close
   >
@@ -231,8 +235,17 @@ async function handleSubmit() {
               v-model="form.qty"
               :min="1"
               :step="10"
+              :disabled="qtyLocked"
               class="w-full!"
             />
+            <div
+              v-if="qtyLocked"
+              class="mt-1 text-xs text-(--el-color-warning)"
+            >
+              已报工
+              {{ finishedQty }}
+              件，计划数量不能小于已完工数，如需调整请先处理报工记录
+            </div>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -307,7 +320,7 @@ async function handleSubmit() {
                 <el-table-column label="序" width="46" align="center">
                   <template #default="{ row }">{{ row.seq }}</template>
                 </el-table-column>
-                <el-table-column label="工序名称" min-width="150">
+                <el-table-column label="工序名称" min-width="130">
                   <template #default="{ row }">
                     <el-select
                       v-model="row.name"
@@ -326,7 +339,7 @@ async function handleSubmit() {
                     </el-select>
                   </template>
                 </el-table-column>
-                <el-table-column label="设备类型" min-width="115">
+                <el-table-column label="设备类型" min-width="104">
                   <template #default="{ row }">
                     <el-select v-model="row.machineType" size="small">
                       <el-option
@@ -338,7 +351,7 @@ async function handleSubmit() {
                     </el-select>
                   </template>
                 </el-table-column>
-                <el-table-column label="机台" min-width="105">
+                <el-table-column label="机台" min-width="95">
                   <template #default="{ row }">
                     <el-input
                       v-model="row.machine"
@@ -347,7 +360,7 @@ async function handleSubmit() {
                     />
                   </template>
                 </el-table-column>
-                <el-table-column label="程序号" min-width="140">
+                <el-table-column label="程序号" min-width="122">
                   <template #default="{ row }">
                     <el-input
                       v-model="row.programNo"

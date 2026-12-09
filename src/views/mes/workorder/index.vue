@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { useWorkOrder } from "./utils/hook";
+import { hasPerm } from "@/utils/perm";
 import type { WorkOrder } from "./utils/types";
 import WorkOrderForm from "./form/index.vue";
 
@@ -37,6 +38,11 @@ const {
 
 const dialogVisible = ref(false);
 const currentRow = ref<WorkOrder | null>(null);
+
+/** 已完工/已入库/已关闭的工单只读，后端口径一致 */
+function canEdit(row: WorkOrder) {
+  return !["finished", "stocked", "closed"].includes(row.status);
+}
 
 function handleAdd() {
   currentRow.value = null;
@@ -120,6 +126,7 @@ function onSubmitted() {
     <PureTableBar title="生产工单" :columns="columns" @refresh="onFetch">
       <template #buttons>
         <el-button
+          v-if="hasPerm('mes:workorder:create')"
           type="primary"
           :icon="useRenderIcon(AddFill)"
           @click="handleAdd"
@@ -159,6 +166,7 @@ function onSubmitted() {
               详情
             </el-button>
             <el-button
+              v-if="hasPerm('mes:workorder:edit') && canEdit(row)"
               class="reset-margin"
               link
               type="primary"
@@ -169,6 +177,7 @@ function onSubmitted() {
               编辑
             </el-button>
             <el-button
+              v-if="hasPerm('mes:workorder:delete') && row.status === 'draft'"
               class="reset-margin"
               link
               type="danger"

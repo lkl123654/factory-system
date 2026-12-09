@@ -1,4 +1,5 @@
 import { defineFakeRoute } from "vite-plugin-fake-server/client";
+import { registerWorkOrders } from "../mock-shared/mes-store";
 
 /**
  * 演示数据生成器：用固定种子，保证每次刷新数据一致。
@@ -239,8 +240,9 @@ function buildWorkOrder(index: number) {
   };
 }
 
-export const workOrders = Array.from({ length: 36 }, (_, i) =>
-  buildWorkOrder(i)
+// 挂到 globalThis 上，报工 mock 才能把完工数量写回来（见 mock-shared/mes-store.ts）
+export const workOrders = registerWorkOrders(
+  Array.from({ length: 36 }, (_, i) => buildWorkOrder(i))
 );
 
 export default defineFakeRoute([
@@ -299,7 +301,22 @@ export default defineFakeRoute([
       if (body?.id) {
         const row = workOrders.find(r => r.id === Number(body.id));
         if (!row) return { code: 4004, message: "工单不存在", data: null };
-        Object.assign(row, body, { id: row.id, qty: Number(body.qty) });
+        if (["finished", "stocked", "closed"].includes(row.status)) {
+          return {
+            code: 4008,
+            message: "已完工/已入库的工单不能再修改，如需调整请新建工单",
+            data: null
+          };
+        }
+        const nextQty = Number(body.qty ?? row.qty);
+        if (nextQty < Number(row.finishedQty || 0)) {
+          return {
+            code: 4009,
+            message: `计划数量不能小于已完工数量 ${row.finishedQty}，请先处理已报工记录`,
+            data: null
+          };
+        }
+        Object.assign(row, body, { id: row.id, qty: nextQty });
         return { code: 0, message: "修改成功", data: null };
       }
       const id = workOrders.reduce((m, r) => Math.max(m, r.id), 0) + 1;
@@ -328,8 +345,27 @@ export default defineFakeRoute([
     url: "/mes/workorder/delete",
     method: "post",
     response: ({ body }) => {
-      const idx = workOrders.findIndex(r => r.id === Number(body?.id));
-      if (idx > -1) workOrders.splice(idx, 1);
+      const row = workOrders.find(r => r.id === Number(body?.id));
+      if (!row) return { code: 4004, message: "工单不存在", data: null };
+      if (row.status !== "draft") {
+        const statusLabel: Record<string, string> = {
+          issued: "已下达",
+          dispatched: "已派工",
+          producing: "生产中",
+          finished: "已完工",
+          stocked: "已入库",
+          closed: "已关闭"
+        };
+        return {
+          code: 4010,
+          message: `只有草稿工单可以删除，当前状态是「${
+            statusLabel[row.status] || row.status
+          }」，已下达的工单请走关闭流程`,
+          data: null
+        };
+      }
+      const idx = workOrders.findIndex(r => r.id === row.id);
+      workOrders.splice(idx, 1);
       return { code: 0, message: "删除成功", data: null };
     }
   }

@@ -14,7 +14,15 @@ export default {
       name: "MESWorkOrder",
       component: () => import("@/views/mes/workorder/index.vue"),
       meta: {
-        title: "生产工单"
+        title: "生产工单",
+        roles: [
+          "admin",
+          "planner",
+          "operator",
+          "warehouse",
+          "quality",
+          "viewer"
+        ]
       }
     },
     {
@@ -24,7 +32,15 @@ export default {
       meta: {
         title: "工单详情",
         showLink: false,
-        activePath: "/mes/workorder"
+        activePath: "/mes/workorder",
+        roles: [
+          "admin",
+          "planner",
+          "operator",
+          "warehouse",
+          "quality",
+          "viewer"
+        ]
       }
     },
     {
@@ -32,7 +48,8 @@ export default {
       name: "MESSalesOrder",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "销售订单"
+        title: "销售订单",
+        roles: ["admin", "planner", "viewer"]
       }
     },
     {
@@ -40,7 +57,8 @@ export default {
       name: "MESSchedule",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "生产排程"
+        title: "生产排程",
+        roles: ["admin", "planner", "viewer"]
       }
     }
   ]

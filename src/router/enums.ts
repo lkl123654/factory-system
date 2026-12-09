@@ -31,7 +31,8 @@ const home = 0, // 平台规定只有 home 路由的 rank 才能为 0 ，所以�
   mesOrder = 28,
   mesExecution = 29,
   wms = 30,
-  qms = 31;
+  qms = 31,
+  sysAdmin = 32;
 
 export {
   home,
@@ -65,5 +66,6 @@ export {
   mesOrder,
   mesExecution,
   wms,
-  qms
+  qms,
+  sysAdmin
 };

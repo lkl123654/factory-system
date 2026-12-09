@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { useInbound } from "./utils/hook";
+import { hasPerm } from "@/utils/perm";
 import type { InboundDoc } from "./utils/types";
 import InboundForm from "./form/index.vue";
 
@@ -122,6 +123,7 @@ function onSubmitted() {
     <PureTableBar title="入库管理" :columns="columns" @refresh="onFetch">
       <template #buttons>
         <el-button
+          v-if="hasPerm('wms:inbound:create')"
           type="primary"
           :icon="useRenderIcon(AddFill)"
           @click="handleAdd"
@@ -161,7 +163,7 @@ function onSubmitted() {
               详情
             </el-button>
             <el-button
-              v-if="row.status === 'draft'"
+              v-if="row.status === 'draft' && hasPerm('wms:inbound:edit')"
               class="reset-margin"
               link
               type="primary"
@@ -172,7 +174,7 @@ function onSubmitted() {
               编辑
             </el-button>
             <el-button
-              v-if="row.status === 'draft'"
+              v-if="row.status === 'draft' && hasPerm('wms:inbound:submit')"
               class="reset-margin"
               link
               type="warning"
@@ -183,7 +185,7 @@ function onSubmitted() {
               提交待检
             </el-button>
             <el-button
-              v-if="row.status === 'pending'"
+              v-if="row.status === 'pending' && hasPerm('wms:inbound:audit')"
               class="reset-margin"
               link
               type="success"
@@ -194,6 +196,7 @@ function onSubmitted() {
               审核入库
             </el-button>
             <el-button
+              v-if="row.status === 'draft' && hasPerm('wms:inbound:delete')"
               class="reset-margin"
               link
               type="danger"

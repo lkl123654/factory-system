@@ -12,9 +12,10 @@ export default {
     {
       path: "/qms/inspection",
       name: "QMSInspection",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/qms/inspection/index.vue"),
       meta: {
-        title: "检验单"
+        title: "检验单",
+        roles: ["admin", "quality", "warehouse", "planner", "viewer"]
       }
     },
     {
@@ -22,7 +23,8 @@ export default {
       name: "QMSDefect",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "不良品处理"
+        title: "不良品处理",
+        roles: ["admin", "quality"]
       }
     },
     {
@@ -30,7 +32,8 @@ export default {
       name: "QMSTrace",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "质量追溯"
+        title: "质量追溯",
+        roles: ["admin", "quality", "planner", "viewer"]
       }
     }
   ]

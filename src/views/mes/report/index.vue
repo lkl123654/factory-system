@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { useReport } from "./utils/hook";
+import { hasPerm } from "@/utils/perm";
 import type { ReportRow } from "./utils/types";
 import ReportForm from "./form/index.vue";
 
@@ -161,6 +162,7 @@ function onSubmitted() {
     <PureTableBar title="车间报工" :columns="columns" @refresh="refresh">
       <template #buttons>
         <el-button
+          v-if="hasPerm('mes:report:create')"
           type="primary"
           :icon="useRenderIcon(AddFill)"
           @click="handleAdd"
@@ -190,6 +192,7 @@ function onSubmitted() {
         >
           <template #operation="{ row }">
             <el-button
+              v-if="hasPerm('mes:report:create')"
               class="reset-margin"
               link
               type="primary"
@@ -200,6 +203,7 @@ function onSubmitted() {
               编辑
             </el-button>
             <el-button
+              v-if="hasPerm('mes:report:delete')"
               class="reset-margin"
               link
               type="danger"

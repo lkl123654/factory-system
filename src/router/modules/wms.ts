@@ -14,7 +14,8 @@ export default {
       name: "WMSInbound",
       component: () => import("@/views/wms/inbound/index.vue"),
       meta: {
-        title: "入库管理"
+        title: "入库管理",
+        roles: ["admin", "warehouse", "quality", "planner", "viewer"]
       }
     },
     {
@@ -24,23 +25,37 @@ export default {
       meta: {
         title: "入库单详情",
         showLink: false,
-        activePath: "/wms/inbound"
+        activePath: "/wms/inbound",
+        roles: ["admin", "warehouse", "quality", "planner", "viewer"]
       }
     },
     {
       path: "/wms/outbound",
       name: "WMSOutbound",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/wms/outbound/index.vue"),
       meta: {
-        title: "出库管理"
+        title: "出库管理",
+        roles: ["admin", "warehouse", "planner", "viewer"]
+      }
+    },
+    {
+      path: "/wms/outbound/detail/:id",
+      name: "WMSOutboundDetail",
+      component: () => import("@/views/wms/outbound/detail.vue"),
+      meta: {
+        title: "出库单详情",
+        showLink: false,
+        activePath: "/wms/outbound",
+        roles: ["admin", "warehouse", "planner", "viewer"]
       }
     },
     {
       path: "/wms/stock",
       name: "WMSStock",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/wms/stock/index.vue"),
       meta: {
-        title: "库存台账"
+        title: "库存台账",
+        roles: ["admin", "warehouse", "planner", "viewer"]
       }
     },
     {
@@ -48,7 +63,8 @@ export default {
       name: "WMSStockTake",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "库存盘点"
+        title: "库存盘点",
+        roles: ["admin", "warehouse"]
       }
     }
   ]

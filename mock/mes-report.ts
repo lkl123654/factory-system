@@ -1,4 +1,5 @@
 import { defineFakeRoute } from "vite-plugin-fake-server/client";
+import { applyReportDelta, findWorkOrder } from "../mock-shared/mes-store";
 
 /**
  * 车间报工演示数据。核心约束（与 schema 设计一致）：
@@ -195,6 +196,13 @@ export default defineFakeRoute([
       if (!body?.workOrderNo) {
         return { code: 4001, message: "请先选择工单", data: null };
       }
+      if (!findWorkOrder(body.workOrderNo)) {
+        return {
+          code: 4006,
+          message: `工单 ${body.workOrderNo} 不存在，请重新选择`,
+          data: null
+        };
+      }
       if (okQty + ngQty <= 0) {
         return {
           code: 4002,
@@ -237,6 +245,8 @@ export default defineFakeRoute([
       if (body?.id) {
         const row = reports.find(r => r.id === Number(body.id));
         if (!row) return { code: 4004, message: "报工记录不存在", data: null };
+        const beforeOk = Number(row.okQty || 0);
+        const beforeNg = Number(row.ngQty || 0);
         Object.assign(row, body, {
           id: row.id,
           reportNo: row.reportNo,
@@ -247,11 +257,18 @@ export default defineFakeRoute([
           ngCode: ngQty > 0 ? body.ngCode : "",
           stopReason: stopMinutes > 0 ? body.stopReason : ""
         });
+        // 改报工要把差额补给工单
+        applyReportDelta(
+          row.workOrderNo,
+          okQty - beforeOk,
+          ngQty - beforeNg,
+          row.reportTime
+        );
         return { code: 0, message: "修改成功", data: null };
       }
 
       const id = reports.reduce((m, r) => Math.max(m, r.id), 0) + 1;
-      reports.unshift({
+      const created = {
         ...body,
         id,
         reportNo: `RP2026${pad(int(1, 12))}${pad(id)}`,
@@ -264,7 +281,10 @@ export default defineFakeRoute([
         reportTime:
           body.reportTime ||
           new Date().toISOString().slice(0, 16).replace("T", " ")
-      } as any);
+      } as any;
+      reports.unshift(created);
+      // 报工是工单完工数量的唯一回写来源
+      applyReportDelta(created.workOrderNo, okQty, ngQty, created.reportTime);
       return { code: 0, message: "报工成功", data: null };
     }
   },
@@ -273,7 +293,17 @@ export default defineFakeRoute([
     method: "post",
     response: ({ body }) => {
       const idx = reports.findIndex(r => r.id === Number(body?.id));
-      if (idx > -1) reports.splice(idx, 1);
+      if (idx > -1) {
+        const row = reports[idx];
+        // 删报工要把完工数量退回去
+        applyReportDelta(
+          row.workOrderNo,
+          -Number(row.okQty || 0),
+          -Number(row.ngQty || 0),
+          row.reportTime
+        );
+        reports.splice(idx, 1);
+      }
       return { code: 0, message: "删除成功", data: null };
     }
   }

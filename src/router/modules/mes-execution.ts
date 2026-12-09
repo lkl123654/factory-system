@@ -15,7 +15,8 @@ export default {
       component: () => import("@/views/mes/report/index.vue"),
       meta: {
         title: "车间报工",
-        keepAlive: true
+        keepAlive: true,
+        roles: ["admin", "operator", "planner", "quality", "viewer"]
       }
     },
     {
@@ -23,7 +24,8 @@ export default {
       name: "MESBoard",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "工单看板"
+        title: "工单看板",
+        roles: ["admin", "planner", "operator", "quality", "viewer"]
       }
     },
     {
@@ -31,7 +33,8 @@ export default {
       name: "MESShift",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "交接班记录"
+        title: "交接班记录",
+        roles: ["admin", "planner", "operator"]
       }
     },
     {
@@ -39,7 +42,8 @@ export default {
       name: "MESPicking",
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
-        title: "车间领料"
+        title: "车间领料",
+        roles: ["admin", "planner", "operator", "warehouse"]
       }
     }
   ]
