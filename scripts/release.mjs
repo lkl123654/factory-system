@@ -31,14 +31,14 @@ function run(cmd, argv, opts = {}) {
   return execFileSync(cmd, argv, {
     cwd: root,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe"],
     ...opts
   }).trim();
 }
 
-function tryRun(cmd, argv) {
+function tryRun(cmd, argv, opts = {}) {
   try {
-    return run(cmd, argv);
+    return run(cmd, argv, opts);
   } catch {
     return "";
   }
