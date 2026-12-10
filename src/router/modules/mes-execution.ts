@@ -22,7 +22,7 @@ export default {
     {
       path: "/mes-execution/board",
       name: "MESBoard",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/mes/board/index.vue"),
       meta: {
         title: "工单看板",
         roles: ["admin", "planner", "operator", "quality", "viewer"]

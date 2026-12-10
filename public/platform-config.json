@@ -1,5 +1,5 @@
 {
-  "Version": "1.0.0",
+  "Version": "1.1.0",
   "Title": "CNC 车间管理",
   "FixedHeader": true,
   "HiddenSideBar": false,
@@ -29,7 +29,10 @@
     "amapKey": "adc139d56406f3844c8f1cf1c6b65c41",
     "options": {
       "resizeEnable": true,
-      "center": [113.6401, 34.72468],
+      "center": [
+        113.6401,
+        34.72468
+      ],
       "zoom": 12
     }
   }

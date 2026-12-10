@@ -46,6 +46,16 @@ export default [
       }
     ]
   },
+  // 车间大屏（无 layout，给车间电视/显示器用）：浏览器直接开 /#/board 即可
+  {
+    path: "/board",
+    name: "WorkshopBoard",
+    component: () => import("@/views/mes/board/index.vue"),
+    meta: {
+      title: "车间大屏",
+      showLink: false
+    }
+  },
   {
     path: "/account-settings",
     name: "AccountSettings",

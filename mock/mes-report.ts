@@ -1,5 +1,9 @@
 import { defineFakeRoute } from "vite-plugin-fake-server/client";
-import { applyReportDelta, findWorkOrder } from "../mock-shared/mes-store";
+import {
+  applyReportDelta,
+  findWorkOrder,
+  registerReports
+} from "../mock-shared/mes-store";
 
 /**
  * 车间报工演示数据。核心约束（与 schema 设计一致）：
@@ -118,7 +122,9 @@ function buildReport(index: number) {
   };
 }
 
-export const reports = Array.from({ length: 68 }, (_, i) => buildReport(i));
+export const reports = registerReports(
+  Array.from({ length: 68 }, (_, i) => buildReport(i))
+);
 
 export default defineFakeRoute([
   {

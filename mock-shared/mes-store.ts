@@ -35,6 +35,21 @@ export function workOrderRows(): WorkOrderLike[] {
   return (globalScope[GLOBAL_KEY]?.rows ?? []) as WorkOrderLike[];
 }
 
+const REPORT_KEY = "__CNC_REPORT_STORE__";
+
+/** 注册报工数组（只有 mock/mes-report.ts 调用一次），车间看板要按它算产量与良率 */
+export function registerReports(rows: any[]): any[] {
+  if (!globalScope[REPORT_KEY]) {
+    globalScope[REPORT_KEY] = { rows };
+  }
+  return globalScope[REPORT_KEY].rows as any[];
+}
+
+/** 取报工数组（车间看板用） */
+export function reportRows(): any[] {
+  return (globalScope[REPORT_KEY]?.rows ?? []) as any[];
+}
+
 export function findWorkOrder(orderNo: string): WorkOrderLike | undefined {
   return workOrderRows().find(r => r.orderNo === orderNo);
 }
