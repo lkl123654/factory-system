@@ -6,6 +6,7 @@
  *   node scripts/release.mjs                 # 按 package.json 的版本发版
  *   node scripts/release.mjs --dry-run       # 只打印将要做什么
  *   node scripts/release.mjs --asset dist.zip # 顺带把打包产物传到 Release
+ *   node scripts/release.mjs --version 1.1.0    # 按指定版本补/改历史 Release 说明
  *
  * 它做四件事：
  *   1. 从 package.json 读版本，生成 tag（v1.2.0）
@@ -24,6 +25,9 @@ const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const assetIndex = args.indexOf("--asset");
 const assetPath = assetIndex > -1 ? args[assetIndex + 1] : "";
+const versionIndex = args.indexOf("--version");
+const forcedVersion =
+  versionIndex > -1 ? (args[versionIndex + 1] || "").replace(/^v/, "") : "";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -49,7 +53,7 @@ function log(msg) {
 }
 
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-const version = pkg.version;
+const version = forcedVersion || pkg.version;
 const tag = `v${version}`;
 log(`版本 ${version} → tag ${tag}`);
 
@@ -60,7 +64,9 @@ if (existsSync(changelogPath)) {
   const text = readFileSync(changelogPath, "utf8");
   const lines = text.split("\n");
   const startIndex = lines.findIndex(line =>
-    new RegExp(`^##\\s+\\[?${version.replace(/\./g, "\\.")}\\]?`).test(line.trim())
+    new RegExp(`^##\\s+\\[?v?${version.replace(/\./g, "\\.")}\\.?\\]?`).test(
+      line.trim()
+    )
   );
   if (startIndex > -1) {
     const rest = lines.slice(startIndex + 1);
@@ -110,7 +116,9 @@ function resolveToken() {
 const token = resolveToken();
 if (!token) {
   log("没有找到 GitHub 令牌（GITHUB_TOKEN 或凭据管理器），tag 已就绪");
-  log(`请到 https://github.com/<owner>/<repo>/releases/new?tag=${tag} 手动填说明`);
+  log(
+    `请到 https://github.com/<owner>/<repo>/releases/new?tag=${tag} 手动填说明`
+  );
   process.exit(0);
 }
 
@@ -199,7 +207,9 @@ if (assetPath) {
     log(`[dry-run] 将上传 ${assetPath}`);
   } else {
     const name = assetPath.split(/[\\/]/).pop();
-    const url = release.upload_url.replace("{?name,label}", "") + `?name=${encodeURIComponent(name)}`;
+    const url =
+      release.upload_url.replace("{?name,label}", "") +
+      `?name=${encodeURIComponent(name)}`;
     const bytes = readFileSync(full);
     const upload = await fetch(url, {
       method: "POST",
