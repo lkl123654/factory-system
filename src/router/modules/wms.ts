@@ -61,9 +61,20 @@ export default {
     {
       path: "/wms/stocktake",
       name: "WMSStockTake",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/wms/stocktake/index.vue"),
       meta: {
         title: "库存盘点",
+        roles: ["admin", "warehouse"]
+      }
+    },
+    {
+      path: "/wms/stocktake/detail/:id",
+      name: "WMSStockTakeDetail",
+      component: () => import("@/views/wms/stocktake/detail.vue"),
+      meta: {
+        title: "盘点单详情",
+        showLink: false,
+        activePath: "/wms/stocktake",
         roles: ["admin", "warehouse"]
       }
     }

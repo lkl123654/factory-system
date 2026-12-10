@@ -21,7 +21,7 @@ export default {
     {
       path: "/qms/defect",
       name: "QMSDefect",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/qms/defect/index.vue"),
       meta: {
         title: "不良品处理",
         roles: ["admin", "quality"]
@@ -30,7 +30,7 @@ export default {
     {
       path: "/qms/trace",
       name: "QMSTrace",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/qms/trace/index.vue"),
       meta: {
         title: "质量追溯",
         roles: ["admin", "quality", "planner", "viewer"]

@@ -73,7 +73,11 @@ export const permissionCatalog = [
       { code: "wms:outbound:audit", label: "出库审核" },
       { code: "wms:outbound:delete", label: "出库单删除" },
       { code: "wms:stock:view", label: "库存台账查看" },
-      { code: "wms:stocktake:view", label: "库存盘点" }
+      { code: "wms:stocktake:view", label: "库存盘点查看" },
+      { code: "wms:stocktake:create", label: "生成盘点单" },
+      { code: "wms:stocktake:submit", label: "提交盘点" },
+      { code: "wms:stocktake:audit", label: "审核调账" },
+      { code: "wms:stocktake:delete", label: "盘点单删除" }
     ]
   },
   {
@@ -83,7 +87,12 @@ export const permissionCatalog = [
       { code: "qms:inspection:create", label: "检验单新建" },
       { code: "qms:inspection:judge", label: "检验判定" },
       { code: "qms:inspection:delete", label: "检验单删除" },
-      { code: "qms:defect:view", label: "不良品处理" },
+      { code: "qms:defect:view", label: "不良品查看" },
+      { code: "qms:defect:create", label: "开不良单" },
+      { code: "qms:defect:edit", label: "不良单编辑" },
+      { code: "qms:defect:dispose", label: "不良品处理" },
+      { code: "qms:defect:close", label: "关闭不良单" },
+      { code: "qms:defect:delete", label: "不良单删除" },
       { code: "qms:trace:view", label: "质量追溯" }
     ]
   },
@@ -164,7 +173,10 @@ const initialRoles: RoleDef[] = [
       "wms:outbound:submit",
       "wms:outbound:delete",
       "wms:stock:view",
-      "wms:stocktake:view"
+      "wms:stocktake:view",
+      "wms:stocktake:create",
+      "wms:stocktake:submit",
+      "wms:stocktake:delete"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:30"
@@ -180,6 +192,11 @@ const initialRoles: RoleDef[] = [
       "qms:inspection:judge",
       "qms:inspection:delete",
       "qms:defect:view",
+      "qms:defect:create",
+      "qms:defect:edit",
+      "qms:defect:dispose",
+      "qms:defect:close",
+      "qms:defect:delete",
       "qms:trace:view",
       "wms:inbound:view",
       "wms:inbound:audit",

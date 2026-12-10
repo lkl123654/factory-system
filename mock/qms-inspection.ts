@@ -1,4 +1,6 @@
 import { defineFakeRoute } from "vite-plugin-fake-server/client";
+import { registerInspections } from "../mock-shared/qms-store";
+import { stockSnapshot } from "../mock-shared/erp-store";
 
 /**
  * 检验单演示数据。判定口径：
@@ -46,52 +48,61 @@ export const defectCodes = [
   "其他"
 ];
 
-const materials = [
-  { name: "6061 铝板", spec: "20×200×500" },
-  { name: "7075 铝板", spec: "30×150×300" },
-  { name: "304 不锈钢棒", spec: "Φ40×1000" },
-  { name: "TC4 钛合金接头", spec: "DWG-TI-7033" },
-  { name: "7075 铝盒体上盖", spec: "DWG-AL-2031" },
-  { name: "6061 铝板安装支架", spec: "DWG-AL-1024" }
-];
+/**
+ * 检验的物料直接从库存账本里取，这样「检验发现不良 → 报废扣库存 → 批次追溯」
+ * 用的是同一个批次号，不会出现检验单挂着一个账本里不存在的批次。
+ */
+const materials = stockSnapshot().map(row => ({
+  code: row.materialCode,
+  name: row.materialName,
+  spec: row.spec,
+  unit: row.unit,
+  warehouse: row.warehouse,
+  batchNo: row.batchNo
+}));
 
 const inspectors = ["李质检", "张检验", "王品质"];
 
-export const inspections = Array.from({ length: 26 }, (_, i) => {
-  const material = pick(materials);
-  const sourceType = pick(sourceTypes).value;
-  const status =
-    i < 2 ? "draft" : i < 5 ? "waiting" : i < 21 ? "passed" : "failed";
-  const qty = int(20, 300);
-  const ngQty =
-    status === "failed" ? int(1, Math.max(1, Math.floor(qty * 0.08))) : 0;
-  const month = int(10, 12);
-  const day = int(1, 28);
-  return {
-    id: i + 1,
-    inspNo: `QC2026${pad(month)}${pad(day)}${pad(i + 1)}`,
-    sourceType,
-    sourceNo:
-      sourceType === "incoming"
-        ? `IN2026${pad(month)}${pad(day)}${pad(int(1, 9))}`
-        : `WO2026${pad(int(1, 12))}${pad(int(10, 28))}`,
-    materialName: material.name,
-    spec: material.spec,
-    batchNo: `B2026${pad(month)}${pad(day)}-${pad(int(1, 9))}`,
-    qty,
-    sampleQty: Math.max(3, Math.floor(qty * 0.1)),
-    okQty: qty - ngQty,
-    ngQty,
-    defectCode: ngQty ? pick(defectCodes) : "",
-    inspector: status === "waiting" ? "" : pick(inspectors),
-    inspTime:
-      status === "draft" || status === "waiting"
-        ? ""
-        : `2026-${pad(month)}-${pad(day)} ${pad(int(8, 18))}:${pad(int(0, 59))}`,
-    status,
-    remark: ""
-  } as any;
-});
+export const inspections = registerInspections(
+  Array.from({ length: 26 }, (_, i) => {
+    const material = pick(materials);
+    const sourceType = pick(sourceTypes).value;
+    const status =
+      i < 2 ? "draft" : i < 5 ? "waiting" : i < 21 ? "passed" : "failed";
+    const qty = int(20, 300);
+    const ngQty =
+      status === "failed" ? int(1, Math.max(1, Math.floor(qty * 0.08))) : 0;
+    const month = int(10, 12);
+    const day = int(1, 28);
+    return {
+      id: i + 1,
+      inspNo: `QC2026${pad(month)}${pad(day)}${pad(i + 1)}`,
+      sourceType,
+      sourceNo:
+        sourceType === "incoming"
+          ? `IN2026${pad(month)}${pad(day)}${pad(int(1, 9))}`
+          : `WO2026${pad(int(1, 12))}${pad(int(10, 28))}`,
+      materialCode: material.code,
+      materialName: material.name,
+      spec: material.spec,
+      unit: material.unit,
+      warehouse: material.warehouse,
+      batchNo: material.batchNo,
+      qty,
+      sampleQty: Math.max(3, Math.floor(qty * 0.1)),
+      okQty: qty - ngQty,
+      ngQty,
+      defectCode: ngQty ? pick(defectCodes) : "",
+      inspector: status === "waiting" ? "" : pick(inspectors),
+      inspTime:
+        status === "draft" || status === "waiting"
+          ? ""
+          : `2026-${pad(month)}-${pad(day)} ${pad(int(8, 18))}:${pad(int(0, 59))}`,
+      status,
+      remark: ""
+    } as any;
+  })
+);
 
 export default defineFakeRoute([
   {

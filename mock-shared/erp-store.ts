@@ -531,3 +531,105 @@ export function queryMoves(params: {
       (!params.warehouse || move.warehouse === params.warehouse)
   );
 }
+
+/** 按物料 + 批次 + 仓库取一行库存，取不到返回 undefined */
+export function findStockRow(
+  materialCode: string,
+  batchNo: string,
+  warehouse: string
+) {
+  return findRow(materialCode, batchNo, warehouse);
+}
+
+/** 盘点快照：生成盘点单时把当前账存数量拍下来，之后账变也不影响这张单 */
+export function stockSnapshot(warehouse?: string) {
+  const list = warehouse
+    ? stockRows.filter(row => row.warehouse === warehouse)
+    : stockRows;
+  return list
+    .slice()
+    .sort((a, b) => a.materialCode.localeCompare(b.materialCode))
+    .map(row => ({
+      materialCode: row.materialCode,
+      materialName: row.materialName,
+      spec: row.spec,
+      unit: row.unit,
+      warehouse: row.warehouse,
+      batchNo: row.batchNo,
+      location: row.location,
+      bookQty: row.qty
+    }));
+}
+
+/**
+ * 盘点调整：diff > 0 盘盈加账，diff < 0 盘亏扣账；扣成负数直接拒绝。
+ * 与入库/出库审核一样写流水（单据类型「库存盘点」），台账上能查到是谁在什么时候调的。
+ */
+export function adjustStock(params: {
+  docNo: string;
+  materialCode: string;
+  batchNo: string;
+  warehouse: string;
+  diff: number;
+  operator: string;
+  time?: string;
+}): { ok: boolean; message?: string; balance: number } {
+  const diff = Number(params.diff) || 0;
+  const row = findRow(params.materialCode, params.batchNo, params.warehouse);
+  if (!row) {
+    return { ok: false, message: "库存里没有这个批次，无法调整", balance: 0 };
+  }
+  const next = row.qty + diff;
+  if (next < 0) {
+    return {
+      ok: false,
+      message: `盘亏数量超过账面库存，当前只有 ${row.qty}，无法调 -${Math.abs(diff)}`,
+      balance: row.qty
+    };
+  }
+  if (diff === 0) return { ok: true, balance: row.qty };
+  const time = params.time || nowText();
+  row.qty = next;
+  row.updatedAt = time;
+  pushMove({
+    time,
+    direction: diff > 0 ? "in" : "out",
+    docType: "库存盘点",
+    docNo: params.docNo,
+    materialCode: row.materialCode,
+    materialName: row.materialName,
+    spec: row.spec,
+    batchNo: row.batchNo,
+    warehouse: row.warehouse,
+    qty: Math.abs(diff),
+    balance: row.qty,
+    operator: params.operator
+  });
+  return { ok: true, balance: row.qty };
+}
+
+/** 报废扣账：不良品处理选「报废」时用，走和出库一样的扣减规则，不做负库存 */
+export function applyScrap(params: {
+  docNo: string;
+  materialCode: string;
+  batchNo: string;
+  warehouse: string;
+  qty: number;
+  operator: string;
+  time?: string;
+}): { ok: boolean; message?: string } {
+  const qty = Number(params.qty) || 0;
+  if (qty <= 0) return { ok: true };
+  const row = findRow(params.materialCode, params.batchNo, params.warehouse);
+  const available = row?.qty ?? 0;
+  if (available < qty) {
+    return {
+      ok: false,
+      message: `库存不足：${params.materialCode}（批次 ${params.batchNo}）需要 ${qty}，可用 ${available}`
+    };
+  }
+  return adjustStock({
+    ...params,
+    diff: -qty
+  });
+}
