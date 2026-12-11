@@ -30,6 +30,11 @@ export interface UserDef {
   dept: string;
   roles: string[];
   enabled: boolean;
+  /**
+   * 一线员工标记：这类账号只存在于考勤机与花名册里，不开放系统登录。
+   * 真实系统里由 HR 系统同步，禁止出现在账号管理里被误开权限。
+   */
+  employee?: boolean;
   createdAt: string;
 }
 
@@ -97,6 +102,19 @@ export const permissionCatalog = [
     ]
   },
   {
+    group: "考勤管理",
+    items: [
+      { code: "att:live:view", label: "实时在岗查看" },
+      { code: "att:record:view", label: "打卡记录查看" },
+      { code: "att:record:fix", label: "补卡/异常处理" },
+      { code: "att:device:view", label: "考勤设备查看" },
+      { code: "att:device:manage", label: "考勤设备维护" },
+      { code: "att:employee:view", label: "员工名册查看" },
+      { code: "att:employee:manage", label: "员工名册维护" },
+      { code: "att:shift:manage", label: "班次规则维护" }
+    ]
+  },
+  {
     group: "系统管理",
     items: [
       { code: "sys:user:view", label: "用户查看" },
@@ -144,14 +162,22 @@ const initialRoles: RoleDef[] = [
   },
   {
     id: 3,
-    key: "operator",
-    name: "车间操作工",
-    description: "只做报工：登记合格/不良数量、停机原因，看不到成本与客户信息",
+    key: "leader",
+    name: "班组长",
+    description:
+      "现场管理岗：代报工、领料、交接班、看板与考勤查看，能补卡；一线操作工不开放账号",
     permissions: [
+      "mes:workorder:view",
       "mes:report:view",
       "mes:report:create",
+      "mes:report:delete",
       "mes:board:view",
-      "mes:picking:view"
+      "mes:shift:view",
+      "mes:picking:view",
+      "att:live:view",
+      "att:record:view",
+      "att:record:fix",
+      "att:employee:view"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:20"
@@ -207,20 +233,91 @@ const initialRoles: RoleDef[] = [
   },
   {
     id: 6,
-    key: "viewer",
-    name: "只读访客",
-    description: "只看数据不出手，适合老板或外协驻厂人员",
+    key: "manager",
+    name: "车间主管",
+    description:
+      "车间二级管理：工单、报工、看板、领料、考勤全看，仓储与质量只读",
     permissions: [
       "mes:workorder:view",
+      "mes:workorder:edit",
       "mes:report:view",
+      "mes:report:create",
+      "mes:report:delete",
       "mes:board:view",
+      "mes:shift:view",
+      "mes:picking:view",
+      "mes:sales:view",
+      "mes:schedule:view",
       "wms:inbound:view",
       "wms:outbound:view",
       "wms:stock:view",
-      "qms:inspection:view"
+      "wms:stocktake:view",
+      "qms:inspection:view",
+      "qms:defect:view",
+      "qms:trace:view",
+      "att:live:view",
+      "att:record:view",
+      "att:record:fix",
+      "att:device:view",
+      "att:employee:view"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:50"
+  },
+  {
+    id: 7,
+    key: "director",
+    name: "厂长",
+    description:
+      "全厂视角：各模块只读 + 关键单据审批（入库、出库、盘点），改动类操作仍交给岗位负责人",
+    permissions: [
+      "mes:workorder:view",
+      "mes:workorder:edit",
+      "mes:report:view",
+      "mes:board:view",
+      "mes:shift:view",
+      "mes:picking:view",
+      "mes:sales:view",
+      "mes:schedule:view",
+      "wms:inbound:view",
+      "wms:inbound:audit",
+      "wms:outbound:view",
+      "wms:outbound:audit",
+      "wms:stock:view",
+      "wms:stocktake:view",
+      "wms:stocktake:audit",
+      "qms:inspection:view",
+      "qms:inspection:judge",
+      "qms:defect:view",
+      "qms:trace:view",
+      "att:live:view",
+      "att:record:view",
+      "att:device:view",
+      "att:employee:view"
+    ],
+    builtin: false,
+    createdAt: "2026-11-20 10:00"
+  },
+  {
+    id: 8,
+    key: "hr",
+    name: "人事行政",
+    description:
+      "考勤与人员：设备维护、班次规则、员工名册、补卡审批，不参与生产与仓储操作",
+    permissions: [
+      "att:live:view",
+      "att:record:view",
+      "att:record:fix",
+      "att:device:view",
+      "att:device:manage",
+      "att:employee:view",
+      "att:employee:manage",
+      "att:shift:manage",
+      "sys:user:view",
+      "mes:board:view"
+    ],
+    builtin: false,
+    createdAt: "2026-11-20 10:10"
   }
 ];
 
@@ -249,12 +346,12 @@ const initialUsers: UserDef[] = [
   },
   {
     id: 3,
-    username: "worker01",
-    password: "worker123",
-    nickname: "李四",
+    username: "leader01",
+    password: "leader123",
+    nickname: "王组长",
     phone: "13800000003",
     dept: "机加工一车间",
-    roles: ["operator"],
+    roles: ["leader"],
     enabled: true,
     createdAt: "2026-11-21 10:10"
   },
@@ -282,14 +379,49 @@ const initialUsers: UserDef[] = [
   },
   {
     id: 6,
-    username: "guest",
-    password: "viewer123",
-    nickname: "访客",
+    username: "manager01",
+    password: "manager123",
+    nickname: "赵主管",
     phone: "13800000006",
-    dept: "外部",
-    roles: ["viewer"],
+    dept: "生产部",
+    roles: ["manager"],
     enabled: true,
     createdAt: "2026-11-21 10:40"
+  },
+  {
+    id: 7,
+    username: "director01",
+    password: "director123",
+    nickname: "孙厂长",
+    phone: "13800000007",
+    dept: "厂部",
+    roles: ["director"],
+    enabled: true,
+    createdAt: "2026-11-21 10:50"
+  },
+  {
+    id: 8,
+    username: "hr01",
+    password: "hr123456",
+    nickname: "周人事",
+    phone: "13800000008",
+    dept: "人事行政部",
+    roles: ["hr"],
+    enabled: true,
+    createdAt: "2026-11-21 11:00"
+  },
+  {
+    // 一线员工：只存在于花名册与考勤机里，登录时会被明确拒绝
+    id: 9,
+    username: "worker01",
+    password: "worker123",
+    nickname: "李四",
+    phone: "13800000009",
+    dept: "机加工一车间",
+    roles: [],
+    enabled: true,
+    employee: true,
+    createdAt: "2026-11-21 11:10"
   }
 ];
 

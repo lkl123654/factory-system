@@ -7,7 +7,7 @@ export default {
     icon: "ri:settings-3-line",
     title: "系统管理",
     rank: sysAdmin,
-    roles: ["admin"]
+    roles: ["admin", "hr"]
   },
   children: [
     {
@@ -16,7 +16,7 @@ export default {
       component: () => import("@/views/system/account/index.vue"),
       meta: {
         title: "用户管理",
-        roles: ["admin"]
+        roles: ["admin", "hr"]
       }
     },
     {

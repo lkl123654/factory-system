@@ -17,11 +17,12 @@ export default {
         title: "生产工单",
         roles: [
           "admin",
+          "director",
+          "manager",
+          "leader",
           "planner",
-          "operator",
           "warehouse",
-          "quality",
-          "viewer"
+          "quality"
         ]
       }
     },
@@ -35,11 +36,12 @@ export default {
         activePath: "/mes/workorder",
         roles: [
           "admin",
+          "director",
+          "manager",
+          "leader",
           "planner",
-          "operator",
           "warehouse",
-          "quality",
-          "viewer"
+          "quality"
         ]
       }
     },
@@ -49,7 +51,7 @@ export default {
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
         title: "销售订单",
-        roles: ["admin", "planner", "viewer"]
+        roles: ["admin", "director", "manager", "planner"]
       }
     },
     {
@@ -58,7 +60,7 @@ export default {
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
         title: "生产排程",
-        roles: ["admin", "planner", "viewer"]
+        roles: ["admin", "director", "manager", "planner"]
       }
     }
   ]

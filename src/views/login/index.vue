@@ -81,8 +81,13 @@ const onLogin = async (formEl: FormInstance | undefined) => {
             message(t("login.pureLoginSuccess"), { type: "success" });
           });
         })
-        .catch(_err => {
-          message(t("login.pureLoginFail"), { type: "error" });
+        .catch(err => {
+          // 后端把具体原因放在 message 里（例如 1003 一线员工不开放登录、1002 账号已停用），
+          // 直接透出去，别让用户只看到一句「登录失败」。
+          message(
+            typeof err === "string" && err ? err : t("login.pureLoginFail"),
+            { type: "error", duration: 5000 }
+          );
         })
         .finally(() => {
           disabled.value = false;

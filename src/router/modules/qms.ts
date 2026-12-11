@@ -15,7 +15,14 @@ export default {
       component: () => import("@/views/qms/inspection/index.vue"),
       meta: {
         title: "检验单",
-        roles: ["admin", "quality", "warehouse", "planner", "viewer"]
+        roles: [
+          "admin",
+          "director",
+          "manager",
+          "quality",
+          "warehouse",
+          "planner"
+        ]
       }
     },
     {
@@ -24,7 +31,7 @@ export default {
       component: () => import("@/views/qms/defect/index.vue"),
       meta: {
         title: "不良品处理",
-        roles: ["admin", "quality"]
+        roles: ["admin", "director", "manager", "quality"]
       }
     },
     {
@@ -33,7 +40,7 @@ export default {
       component: () => import("@/views/qms/trace/index.vue"),
       meta: {
         title: "质量追溯",
-        roles: ["admin", "quality", "planner", "viewer"]
+        roles: ["admin", "director", "manager", "quality", "planner"]
       }
     }
   ]

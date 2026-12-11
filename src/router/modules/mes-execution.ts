@@ -16,7 +16,7 @@ export default {
       meta: {
         title: "车间报工",
         keepAlive: true,
-        roles: ["admin", "operator", "planner", "quality", "viewer"]
+        roles: ["admin", "director", "manager", "leader", "planner", "quality"]
       }
     },
     {
@@ -25,7 +25,7 @@ export default {
       component: () => import("@/views/mes/board/index.vue"),
       meta: {
         title: "工单看板",
-        roles: ["admin", "planner", "operator", "quality", "viewer"]
+        roles: ["admin", "director", "manager", "leader", "planner", "quality"]
       }
     },
     {
@@ -34,7 +34,7 @@ export default {
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
         title: "交接班记录",
-        roles: ["admin", "planner", "operator"]
+        roles: ["admin", "director", "manager", "leader", "planner"]
       }
     },
     {
@@ -43,7 +43,14 @@ export default {
       component: () => import("@/views/mes/placeholder/index.vue"),
       meta: {
         title: "车间领料",
-        roles: ["admin", "planner", "operator", "warehouse"]
+        roles: [
+          "admin",
+          "director",
+          "manager",
+          "leader",
+          "planner",
+          "warehouse"
+        ]
       }
     }
   ]

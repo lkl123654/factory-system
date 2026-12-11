@@ -20,7 +20,8 @@ export default defineFakeRoute([
       const keyword = String(query?.keyword || "").toLowerCase();
       const role = String(query?.role || "");
       const enabled = String(query?.enabled || "");
-      let list = users.slice();
+      // 一线员工不是系统账号（employee 标记），只在「考勤管理 → 员工名册」里维护
+      let list = users.filter(u => !u.employee);
       if (keyword) {
         list = list.filter(
           u =>
@@ -94,6 +95,14 @@ export default defineFakeRoute([
       if (body?.id) {
         const row = users.find(u => u.id === Number(body.id));
         if (!row) return { code: 4004, message: "用户不存在", data: null };
+        if (row.employee) {
+          return {
+            code: 4003,
+            message:
+              "一线员工不是系统账号，请到「考勤管理 → 员工名册」维护他的工号、班次与卡号",
+            data: null
+          };
+        }
         if (row.username === "admin" && !roleKeys.includes("admin")) {
           return {
             code: 4003,
@@ -137,6 +146,14 @@ export default defineFakeRoute([
       if (users[idx]!.username === "admin") {
         return { code: 4003, message: "内置管理员账号不允许删除", data: null };
       }
+      if (users[idx]!.employee) {
+        return {
+          code: 4003,
+          message:
+            "一线员工不是系统账号，如需停用请到「考勤管理 → 员工名册」标记离职",
+          data: null
+        };
+      }
       users.splice(idx, 1);
       return { code: 0, message: "删除成功", data: null };
     }
@@ -149,6 +166,14 @@ export default defineFakeRoute([
       if (!row) return { code: 4004, message: "用户不存在", data: null };
       if (row.username === "admin") {
         return { code: 4003, message: "内置管理员账号不允许停用", data: null };
+      }
+      if (row.employee) {
+        return {
+          code: 4003,
+          message:
+            "一线员工不是系统账号，如需停用请到「考勤管理 → 员工名册」标记离职",
+          data: null
+        };
       }
       row.enabled = Boolean(body?.enabled);
       return {

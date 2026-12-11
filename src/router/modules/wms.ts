@@ -15,7 +15,14 @@ export default {
       component: () => import("@/views/wms/inbound/index.vue"),
       meta: {
         title: "入库管理",
-        roles: ["admin", "warehouse", "quality", "planner", "viewer"]
+        roles: [
+          "admin",
+          "director",
+          "manager",
+          "warehouse",
+          "quality",
+          "planner"
+        ]
       }
     },
     {
@@ -26,7 +33,14 @@ export default {
         title: "入库单详情",
         showLink: false,
         activePath: "/wms/inbound",
-        roles: ["admin", "warehouse", "quality", "planner", "viewer"]
+        roles: [
+          "admin",
+          "director",
+          "manager",
+          "warehouse",
+          "quality",
+          "planner"
+        ]
       }
     },
     {
@@ -35,7 +49,7 @@ export default {
       component: () => import("@/views/wms/outbound/index.vue"),
       meta: {
         title: "出库管理",
-        roles: ["admin", "warehouse", "planner", "viewer"]
+        roles: ["admin", "director", "manager", "warehouse", "planner"]
       }
     },
     {
@@ -46,7 +60,7 @@ export default {
         title: "出库单详情",
         showLink: false,
         activePath: "/wms/outbound",
-        roles: ["admin", "warehouse", "planner", "viewer"]
+        roles: ["admin", "director", "manager", "warehouse", "planner"]
       }
     },
     {
@@ -55,7 +69,7 @@ export default {
       component: () => import("@/views/wms/stock/index.vue"),
       meta: {
         title: "库存台账",
-        roles: ["admin", "warehouse", "planner", "viewer"]
+        roles: ["admin", "director", "manager", "warehouse", "planner"]
       }
     },
     {
