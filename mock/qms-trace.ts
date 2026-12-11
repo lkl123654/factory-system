@@ -56,7 +56,7 @@ export default defineFakeRoute([
       const matched = matchKeyword(keyword);
       if (!matched) {
         return {
-          code: 4004,
+          code: 4011,
           message: `没有找到「${keyword}」相关的批次、物料或单据`
         };
       }
