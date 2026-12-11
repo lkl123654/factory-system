@@ -31,7 +31,7 @@ export default {
     {
       path: "/mes-execution/shift",
       name: "MESShift",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/mes/shift/index.vue"),
       meta: {
         title: "交接班记录",
         roles: ["admin", "director", "manager", "leader", "planner"]
@@ -40,7 +40,7 @@ export default {
     {
       path: "/mes-execution/picking",
       name: "MESPicking",
-      component: () => import("@/views/mes/placeholder/index.vue"),
+      component: () => import("@/views/mes/picking/index.vue"),
       meta: {
         title: "车间领料",
         roles: [
