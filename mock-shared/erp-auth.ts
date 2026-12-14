@@ -118,6 +118,13 @@ export const permissionCatalog = [
     ]
   },
   {
+    group: "报表中心",
+    items: [
+      { code: "report:production:view", label: "生产报表查看" },
+      { code: "report:production:export", label: "生产报表导出" }
+    ]
+  },
+  {
     group: "考勤管理",
     items: [
       { code: "att:live:view", label: "实时在岗查看" },
@@ -180,7 +187,9 @@ const initialRoles: RoleDef[] = [
       "mes:schedule:create",
       "mes:schedule:edit",
       "mes:schedule:delete",
-      "mes:board:view"
+      "mes:board:view",
+      "report:production:view",
+      "report:production:export"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:10"
@@ -208,7 +217,8 @@ const initialRoles: RoleDef[] = [
       "att:live:view",
       "att:record:view",
       "att:record:fix",
-      "att:employee:view"
+      "att:employee:view",
+      "report:production:view"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:20"
@@ -260,7 +270,8 @@ const initialRoles: RoleDef[] = [
       "qms:trace:view",
       "wms:inbound:view",
       "wms:inbound:audit",
-      "wms:stock:view"
+      "wms:stock:view",
+      "report:production:view"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:40"
@@ -304,7 +315,9 @@ const initialRoles: RoleDef[] = [
       "att:record:view",
       "att:record:fix",
       "att:device:view",
-      "att:employee:view"
+      "att:employee:view",
+      "report:production:view",
+      "report:production:export"
     ],
     builtin: false,
     createdAt: "2026-11-20 09:50"
@@ -340,7 +353,9 @@ const initialRoles: RoleDef[] = [
       "att:live:view",
       "att:record:view",
       "att:device:view",
-      "att:employee:view"
+      "att:employee:view",
+      "report:production:view",
+      "report:production:export"
     ],
     builtin: false,
     createdAt: "2026-11-20 10:00"
